@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -812,7 +813,7 @@
           Invalid access code. Please try again.
         </div>
 
-        <form id="gate-form" novalidate>
+        <form id="gate-form" onsubmit="return false;" novalidate>
           <div class="field">
             <label for="student-name">Student Name</label>
             <input id="student-name" type="text" placeholder="Enter your full name" maxlength="60" autocomplete="name" />
@@ -823,7 +824,7 @@
             <input id="access-code" type="text" placeholder="Enter access code" maxlength="32" autocomplete="off" />
           </div>
 
-          <button type="submit" class="btn btn-primary btn-block">Unlock Test</button>
+          <button id="btn-unlock-test" type="button" class="btn btn-primary btn-block">Unlock Test</button>
         </form>
       </div>
       <div class="footer-note">Ready for GitHub Pages • Single-file HTML • Fully responsive</div>
@@ -953,7 +954,7 @@
       // =========================================================================
       // CONFIGURATION
       // =========================================================================
-      const VALID_CODES = new Set(['jasma', 'book']);
+      const VALID_CODES = new Set(['jasma', 'book', 'mf']);
       const TARGET_EMAIL = 'DarkBoyX190@gmail.com';
 
       // Optional: Paste your Formspree or Web3Forms POST endpoint URL below
@@ -1073,6 +1074,79 @@
       const companionSub = document.getElementById('companion-sub');
       const companionActions = document.getElementById('companion-actions');
 
+      // DOM References & Helpers (fixes ReferenceErrors that caused page refresh)
+      const gateForm = document.getElementById('gate-form');
+      const gateError = document.getElementById('gate-error');
+      const studentNameInput = document.getElementById('student-name');
+      const accessCodeInput = document.getElementById('access-code');
+      const btnUnlockTest = document.getElementById('btn-unlock-test');
+      const headerUser = document.getElementById('header-user');
+      const submitModal = document.getElementById('submit-modal');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toastEl.classList.add('hidden'), 2800);
+      }
+
+      function switchView(viewName) {
+        ['gate', 'quiz', 'results'].forEach((v) => {
+          document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeAnswer(str) {
+        return String(str || '')
+          .toLowerCase()
+          .replace(/[^a-z0-9.% ]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function isCorrect(q, userAns) {
+        if (!userAns) return false;
+        if (q.type === 'mcq' || q.type === 'tf') {
+          return String(userAns).trim() === q.answer;
+        }
+        const norm = normalizeAnswer(userAns);
+        return (q.accepted || []).some((acc) => normalizeAnswer(acc) === norm);
+      }
+
+      function getAnsweredCount() {
+        return state.questions.filter((q) => String(state.answers[q.id] || '').trim() !== '').length;
+      }
+
+      function copyToClipboard(text) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).catch(() => {});
+          }
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Results copied to clipboard!');
+        } catch {
+          showToast('Could not auto-copy. Please select and copy the text manually.');
+        }
+      }
+
       function getBuddySvg(mood) {
         if (mood === 'confirm') {
           return '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f4f4f5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01"/><path d="M9.5 15.5h5"/><path d="M12 3v1"/></svg>';
@@ -1129,8 +1203,7 @@
       // =========================================================================
       // GATE LOGIC
       // =========================================================================
-      gateForm.addEventListener('submit', (e) => {
-        e.preventDefault();
+      function handleUnlock() {
         const name = studentNameInput.value.trim();
         const code = accessCodeInput.value.trim().toLowerCase();
 
@@ -1162,6 +1235,22 @@
 
         switchView('quiz');
         renderQuestion();
+      }
+
+      btnUnlockTest.addEventListener('click', handleUnlock);
+
+      gateForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleUnlock();
+      });
+
+      [studentNameInput, accessCodeInput].forEach((input) => {
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleUnlock();
+          }
+        });
       });
 
       // =========================================================================
@@ -1478,3 +1567,4 @@
   </script>
 </body>
 </html>
+```
