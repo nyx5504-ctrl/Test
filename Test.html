@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,8 +8,8 @@
   <style>
     :root {
       --bg-page: #09090b;
-      --bg-card: #121215;
-      --bg-elevated: #1c1c21;
+      --bg-card: #111113;
+      --bg-elevated: #18181b;
       --bg-input: #0e0e11;
       --border: #27272a;
       --border-strong: #3f3f46;
@@ -19,9 +19,9 @@
       --accent: #f4f4f5;
       --accent-hover: #ffffff;
       --accent-text: #09090b;
-      --radius: 16px;
+      --radius: 18px;
       --radius-sm: 12px;
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.62);
     }
 
     * {
@@ -390,6 +390,117 @@
       font-weight: 600;
     }
 
+    .option-btn.locked-correct {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #ecfdf5;
+      font-weight: 600;
+    }
+
+    .option-btn.locked-wrong {
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(251, 113, 133, 0.5);
+      color: #fff1f2;
+      font-weight: 600;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    /* Interactive Companion / Study Buddy Panel */
+    .companion-card {
+      margin-top: 20px;
+      background: rgba(24, 24, 27, 0.85);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .companion-card.state-confirm {
+      border-color: #71717a;
+      background: rgba(39, 39, 42, 0.6);
+      box-shadow: 0 0 0 1px rgba(244, 244, 245, 0.08);
+    }
+
+    .companion-card.state-right {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.08);
+    }
+
+    .companion-card.state-wrong {
+      border-color: rgba(251, 113, 133, 0.4);
+      background: rgba(244, 63, 94, 0.07);
+      box-shadow: 0 0 24px rgba(244, 63, 94, 0.07);
+    }
+
+    .companion-avatar {
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #0e0e11;
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s ease;
+    }
+
+    .companion-card.state-right .companion-avatar {
+      border-color: rgba(52, 211, 153, 0.6);
+    }
+
+    .companion-card.state-wrong .companion-avatar {
+      border-color: rgba(251, 113, 133, 0.55);
+    }
+
+    .companion-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .companion-name {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .companion-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .companion-sub {
+      margin-top: 4px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .companion-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .companion-actions .btn {
+      min-height: 40px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+    }
+
     .opt-key {
       flex-shrink: 0;
       width: 28px;
@@ -743,7 +854,24 @@
 
         <div id="q-fitb-wrap" class="hidden">
           <input id="q-fitb-input" type="text" placeholder="Type your answer here..." autocomplete="off" />
-          <div class="fitb-hint">Spelling and case-insensitive matching is applied when grading.</div>
+          <div style="margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+            <button id="btn-lock-fitb" type="button" class="btn btn-secondary" style="min-height: 42px; padding: 8px 16px; font-size: 0.86rem;">Lock In Answer</button>
+            <div class="fitb-hint" style="margin-top: 0;">Spelling and case-insensitive matching is applied when grading.</div>
+          </div>
+        </div>
+
+        <!-- Interactive Study Buddy / Companion Panel -->
+        <div id="companion-panel" class="companion-card" aria-live="polite">
+          <div id="companion-avatar" class="companion-avatar"></div>
+          <div class="companion-body">
+            <div class="companion-name">Study Buddy</div>
+            <div id="companion-text" class="companion-text">Pick an answer when you're ready!</div>
+            <div id="companion-sub" class="companion-sub hidden"></div>
+            <div id="companion-actions" class="companion-actions hidden">
+              <button id="btn-confirm-ans" type="button" class="btn btn-primary">Yes, lock it in!</button>
+              <button id="btn-change-ans" type="button" class="btn btn-secondary">Let me change it</button>
+            </div>
+          </div>
         </div>
 
         <div class="quiz-nav">
@@ -935,87 +1063,68 @@
         questions: [],
         currentIndex: 0,
         answers: {},
+        locked: {},
+        pendingAnswer: null,
         lastReportText: '',
       };
 
-      // =========================================================================
-      // DOM REFERENCES
-      // =========================================================================
-      const views = {
-        gate: document.getElementById('view-gate'),
-        quiz: document.getElementById('view-quiz'),
-        results: document.getElementById('view-results'),
-      };
+      const companionPanel = document.getElementById('companion-panel');
+      const companionAvatar = document.getElementById('companion-avatar');
+      const companionText = document.getElementById('companion-text');
+      const companionSub = document.getElementById('companion-sub');
+      const companionActions = document.getElementById('companion-actions');
 
-      const toastEl = document.getElementById('toast');
-      const headerUser = document.getElementById('header-user');
-      const gateForm = document.getElementById('gate-form');
-      const gateError = document.getElementById('gate-error');
-      const studentNameInput = document.getElementById('student-name');
-      const accessCodeInput = document.getElementById('access-code');
-      const submitModal = document.getElementById('submit-modal');
-
-      // =========================================================================
-      // HELPERS
-      // =========================================================================
-      let toastTimer = null;
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.remove('hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2800);
-      }
-
-      function switchView(name) {
-        Object.keys(views).forEach((k) => {
-          views[k].classList.toggle('hidden', k !== name);
-        });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-
-      function normalize(str) {
-        return String(str || '')
-          .toLowerCase()
-          .replace(/[^a-z0-9.% ]/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-      }
-
-      function isCorrect(q, userAns) {
-        if (!userAns || !String(userAns).trim()) return false;
-        if (q.type === 'mcq' || q.type === 'tf') {
-          return userAns === q.answer;
+      function getBuddySvg(mood) {
+        if (mood === 'confirm') {
+          return '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f4f4f5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01"/><path d="M9.5 15.5h5"/><path d="M12 3v1"/></svg>';
         }
-        const norm = normalize(userAns);
-        return q.accepted.some((a) => normalize(a) === norm);
-      }
-
-      function getAnsweredCount() {
-        return state.questions.filter((q) => String(state.answers[q.id] || '').trim() !== '').length;
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function copyToClipboard(text) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast('Full results copied to clipboard!');
-        } catch (err) {
-          showToast('Select and copy the results box manually.');
+        if (mood === 'right') {
+          return '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14s1.5 2.5 3.5 2.5 3.5-2.5 3.5-2.5"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>';
         }
-        document.body.removeChild(ta);
+        if (mood === 'wrong') {
+          return '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 15.5c.8-1 2-1.5 3-1.5s2.2.5 3 1.5"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>';
+        }
+        return '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01"/><path d="M9.5 15c.7.6 1.5 1 2.5 1s1.8-.4 2.5-1"/></svg>';
+      }
+
+      function renderCompanion(q) {
+        const isLocked = !!state.locked[q.id];
+        companionPanel.className = 'companion-card';
+        companionSub.classList.add('hidden');
+        companionActions.classList.add('hidden');
+
+        if (isLocked) {
+          const userAns = String(state.answers[q.id] || '').trim();
+          const ok = isCorrect(q, userAns);
+          const expected = q.answer || q.displayAnswer;
+          if (ok) {
+            companionPanel.classList.add('state-right');
+            companionAvatar.innerHTML = getBuddySvg('right');
+            companionText.textContent = "Good job friend, let's continue!";
+          } else {
+            companionPanel.classList.add('state-wrong');
+            companionAvatar.innerHTML = getBuddySvg('wrong');
+            companionText.textContent = "That's bad, you will get it next time!";
+            companionSub.textContent = `Correct answer: ${expected}`;
+            companionSub.classList.remove('hidden');
+          }
+          return;
+        }
+
+        if (state.pendingAnswer !== null && String(state.pendingAnswer).trim() !== '') {
+          companionPanel.classList.add('state-confirm');
+          companionAvatar.innerHTML = getBuddySvg('confirm');
+          companionText.textContent = 'Are you sure?';
+          companionSub.textContent = `Selected: "${state.pendingAnswer}"`;
+          companionSub.classList.remove('hidden');
+          companionActions.classList.remove('hidden');
+          return;
+        }
+
+        companionAvatar.innerHTML = getBuddySvg('idle');
+        companionText.textContent = q.type === 'fitb'
+          ? 'Type your answer and click "Lock In Answer" when ready.'
+          : 'Pick an answer when you are ready!';
       }
 
       // =========================================================================
@@ -1045,6 +1154,8 @@
         state.accessCode = code;
         state.questions = buildShuffledAttempt();
         state.answers = {};
+        state.locked = {};
+        state.pendingAnswer = null;
         state.currentIndex = 0;
 
         headerUser.textContent = `${name} • Code: ${code}`;
@@ -1085,6 +1196,7 @@
         fitbWrap.classList.add('hidden');
 
         const currentAns = state.answers[q.id] || '';
+        const isLocked = !!state.locked[q.id];
         const letters = ['A', 'B', 'C', 'D'];
 
         if (q.type === 'mcq' || q.type === 'tf') {
@@ -1092,30 +1204,75 @@
           choices.forEach((opt, i) => {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'option-btn' + (currentAns === opt ? ' selected' : '');
+            let cls = 'option-btn';
+            if (isLocked) {
+              btn.disabled = true;
+              if (opt === q.answer) cls += ' locked-correct';
+              else if (currentAns === opt) cls += ' locked-wrong';
+            } else if (state.pendingAnswer === opt || currentAns === opt) {
+              cls += ' selected';
+            }
+            btn.className = cls;
             const keyLabel = q.type === 'tf' ? (opt === 'True' ? 'T' : 'F') : letters[i];
             btn.innerHTML = `<span class="opt-key">${keyLabel}</span><span>${escapeHtml(opt)}</span>`;
             btn.addEventListener('click', () => {
-              state.answers[q.id] = opt;
+              if (state.locked[q.id]) return;
+              state.pendingAnswer = opt;
               renderQuestion();
             });
             optionsWrap.appendChild(btn);
           });
         } else {
           fitbWrap.classList.remove('hidden');
-          fitbInput.value = currentAns;
+          fitbInput.value = isLocked ? currentAns : (state.pendingAnswer !== null ? state.pendingAnswer : currentAns);
+          fitbInput.disabled = isLocked;
+          document.getElementById('btn-lock-fitb').disabled = isLocked;
           fitbInput.oninput = (e) => {
+            if (state.locked[q.id]) return;
             state.answers[q.id] = e.target.value;
+            state.pendingAnswer = null;
             updateCounters();
             updatePalette();
           };
         }
 
+        renderCompanion(q);
         document.getElementById('btn-prev').disabled = state.currentIndex === 0;
         document.getElementById('btn-next').disabled = state.currentIndex === total - 1;
         updateCounters();
         updatePalette();
       }
+
+      document.getElementById('btn-lock-fitb').addEventListener('click', () => {
+        const q = state.questions[state.currentIndex];
+        if (state.locked[q.id]) return;
+        const val = document.getElementById('q-fitb-input').value.trim();
+        if (!val) {
+          showToast('Type an answer before locking it in.');
+          document.getElementById('q-fitb-input').focus();
+          return;
+        }
+        state.pendingAnswer = val;
+        renderCompanion(q);
+      });
+
+      document.getElementById('btn-confirm-ans').addEventListener('click', () => {
+        const q = state.questions[state.currentIndex];
+        if (state.pendingAnswer === null) return;
+        state.answers[q.id] = state.pendingAnswer;
+        state.locked[q.id] = true;
+        state.pendingAnswer = null;
+        renderQuestion();
+      });
+
+      document.getElementById('btn-change-ans').addEventListener('click', () => {
+        const q = state.questions[state.currentIndex];
+        state.pendingAnswer = null;
+        renderQuestion();
+        if (q.type === 'fitb') {
+          document.getElementById('q-fitb-input').focus();
+        }
+      });
 
       function updatePalette() {
         const pal = document.getElementById('q-palette');
@@ -1130,6 +1287,7 @@
           btn.textContent = idx + 1;
           btn.addEventListener('click', () => {
             state.currentIndex = idx;
+            state.pendingAnswer = null;
             renderQuestion();
           });
           pal.appendChild(btn);
@@ -1139,6 +1297,7 @@
       document.getElementById('btn-prev').addEventListener('click', () => {
         if (state.currentIndex > 0) {
           state.currentIndex--;
+          state.pendingAnswer = null;
           renderQuestion();
         }
       });
@@ -1146,6 +1305,7 @@
       document.getElementById('btn-next').addEventListener('click', () => {
         if (state.currentIndex < state.questions.length - 1) {
           state.currentIndex++;
+          state.pendingAnswer = null;
           renderQuestion();
         }
       });
@@ -1308,6 +1468,8 @@
       document.getElementById('btn-retake').addEventListener('click', () => {
         state.questions = buildShuffledAttempt();
         state.answers = {};
+        state.locked = {};
+        state.pendingAnswer = null;
         state.currentIndex = 0;
         switchView('quiz');
         renderQuestion();
@@ -1317,4 +1479,3 @@
   </script>
 </body>
 </html>
-```
