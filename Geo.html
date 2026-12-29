@@ -145,6 +145,12 @@ async function send(data,status){
   }catch(err){
     status.textContent="Email not sent: "+err.message+" "; status.className="bad";
     const b=el("button","Send again"); b.type="button"; b.onclick=()=>send(data,status); status.append(b);
+    const alt=el("button","Send another way","grey"); alt.type="button"; alt.onclick=()=>{
+      const f=el("form"); f.method="POST"; f.action="https://formsubmit.co/"+EMAIL; f.target="_blank"; f.hidden=true;
+      for(const [k,v] of Object.entries(data)){const inp=el("input"); inp.type="hidden"; inp.name=k; inp.value=v; f.append(inp);}
+      document.body.append(f); f.submit(); f.remove();
+    }; status.append(alt);
+    if(location.protocol!=="https:"&&location.protocol!=="http:") status.append(el("div","This page is opened as a file. Publish it online and open the link, then email will work."));
   }
 }
 </script>
