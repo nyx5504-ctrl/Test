@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geography Test - Grade 9</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;min-height:100vh;font-family:system-ui,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at 50% 0,#2b2b2e,#0b0b0c 70%) fixed;color:#e9e9ea;line-height:1.5;overflow-x:hidden}
+main{max-width:640px;margin:auto;padding:16px}
+h1{margin:12px 0 4px}h2{margin:28px 0 8px;color:#bdbdc2}
+.sub{color:#9a9aa0}
+.card{background:#19191b;border:1px solid #333337;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 12px 30px #0008;animation:up .4s ease both}
+.card p{margin:0 0 12px;font-weight:600;font-size:18px}
+.tag{font-size:13px;color:#8d8d93;margin-bottom:6px}
+label{display:block;padding:12px 14px;margin:8px 0;border:1px solid #38383d;border-radius:10px;cursor:pointer;background:#202023;transition:transform .15s,background .2s,border-color .2s;animation:up .35s ease backwards}
+label:hover{transform:translateX(4px);border-color:#77777f}
+label:has(input:checked){background:#4a4a50;border-color:#d0d0d5;box-shadow:0 0 0 2px #d0d0d5}
+input[type=radio]{margin-right:10px;accent-color:#fff}
+input[type=text]{width:100%;padding:12px;font-size:16px;background:#101012;color:#fff;border:1px solid #44444a;border-radius:10px}
+.q.next{animation:right .35s ease both}.q.prev{animation:left .35s ease both}
+.bar{position:sticky;top:0;background:#0b0b0cee;padding:10px 16px;text-align:center;z-index:1;color:#bdbdc2}
+.track{height:6px;background:#2a2a2e;border-radius:9px;margin-top:6px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#6c6c73,#f1f1f3);transition:width .4s ease}
+.nav{display:flex;gap:10px}
+button{width:100%;padding:14px;font-size:17px;font-weight:700;border:0;border-radius:10px;background:#e4e4e7;color:#111;cursor:pointer;margin:12px 0;transition:transform .15s,opacity .2s}
+button:hover:not(:disabled){transform:translateY(-2px)}
+button.grey{background:#333338;color:#eee}
+button:disabled{opacity:.35;cursor:default}
+#submit{animation:pulse 1.4s infinite}
+.dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.dots button{width:30px;height:30px;padding:0;margin:0;font-size:12px;font-weight:400;background:#222226;color:#aaa}
+.dots button.done{background:#77777f;color:#fff}
+.dots button.now{outline:2px solid #fff}
+.missing{border-color:#e06c6c;animation:shake .35s}
+.ok{color:#8fd19e}.bad{color:#f09090}
+.score{font-size:22px;text-align:center}
+.big{font-size:56px;font-weight:800}
+[hidden]{display:none!important}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes right{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+@keyframes left{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #ffffff33}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar"><span id="bar"></span><div class="track"><div class="fill" id="fill"></div></div></div>
+<main>
+<h1>Geography Test</h1>
+<div class="sub">Grade 9 full term. Answer every question, then press Submit.</div>
+<div id="result" hidden></div>
+<form id="quiz" novalidate>
+<div class="card"><p>Your name</p><input type="text" id="name" maxlength="60" autocomplete="name"></div>
+<div id="list"></div>
+<div class="nav"><button type="button" class="grey" id="back">Back</button><button type="button" id="next">Next</button></div>
+<button type="submit" id="submit" hidden>Submit</button>
+<div class="dots" id="dots"></div>
+</form>
+</main>
+<script>
+const EMAIL = "darkboyx190@gmail.com";
+const QUESTIONS = [{"s": "Unit 1: Geography", "q": "What does the word \"geography\" stand for?", "o": ["Earth description", "Earth measurement", "Study of rocks", "Map drawing"]}, {"s": "Unit 1: Geography", "q": "Who is the father of geography?", "o": ["Herodotus", "Aristotle", "Eratosthenes", "Newton"]}, {"s": "Unit 1: Geography", "q": "Who measured the earth's circumference?", "o": ["Eratosthenes", "Herodotus", "Aristotle", "Galileo"]}, {"s": "Unit 1: Geography", "q": "Who described earth processes, temperature and wind?", "o": ["Aristotle", "Eratosthenes", "Herodotus", "Darwin"]}, {"s": "Unit 1: Geography", "q": "The two broad divisions of geography are:", "o": ["Natural features and cultural features", "Land features and water features", "Past features and present features", "Hot features and cold features"]}, {"s": "Unit 1: Geography", "q": "Which of these is a cultural feature?", "o": ["A village", "Soil", "Plants", "Animals"]}, {"s": "Unit 1: Geography", "q": "Which division studies the relationship between humans and the natural environment?", "o": ["Human geography", "Physical geography", "Regional geography", "Topical geography"]}, {"s": "Unit 1: Geography", "q": "Which division studies cities and towns, their shape and structure?", "o": ["Urban geography", "Population geography", "Economic geography", "Cultural geography"]}, {"s": "Unit 1: Geography", "q": "Economic geography studies:", "o": ["The distribution of economic activities", "Population and growth", "The atmosphere", "Oceans and seas"]}, {"s": "Unit 1: Geography", "q": "Geomorphology studies:", "o": ["The origin and development of landforms", "Weather changes", "Plants and animals", "Soil and agriculture"]}, {"s": "Unit 1: Geography", "q": "Which one studies the atmosphere and weather changes?", "o": ["Meteorology", "Geomorphology", "Hydrology", "Biogeography"]}, {"s": "Unit 1: Geography", "q": "Which one studies the distribution of temperature and wind?", "o": ["Climatology", "Oceanography", "Biogeography", "Geomorphology"]}, {"s": "Unit 1: Geography", "q": "Biogeography studies the distribution of:", "o": ["Plants and animals", "Towns and villages", "Temperature and wind", "Economic activities"]}, {"s": "Unit 1: Geography", "q": "Which division studies a region and its qualities?", "o": ["Regional geography", "Topical geography", "Human geography", "Urban geography"]}, {"s": "Unit 2: The Earth and Sun", "q": "The Big Bang theory says the universe:", "o": ["Started from a tiny, hot point and expanded", "Has always been the same size", "Started as a large cold planet", "Is shrinking into the sun"]}, {"s": "Unit 2: The Earth and Sun", "q": "Which group contains only inner planets?", "o": ["Mercury, Venus, Earth, Mars", "Jupiter, Saturn, Uranus, Neptune", "Earth, Mars, Jupiter, Saturn", "Venus, Earth, Saturn, Neptune"]}, {"s": "Unit 2: The Earth and Sun", "q": "The movement of the earth around the sun is called:", "o": ["Revolution", "Rotation", "Deflection", "Inclination"]}, {"s": "Unit 2: The Earth and Sun", "q": "The movement of the earth around itself is called:", "o": ["Rotation", "Revolution", "Large scale motion", "Equinox"]}, {"s": "Unit 2: The Earth and Sun", "q": "The movement of the solar system in the Milky Way is called:", "o": ["Large scale motion", "Small scale motion", "Orbital motion", "Rotation"]}, {"s": "Unit 2: The Earth and Sun", "q": "What keeps the bodies of the solar system from moving away into space?", "o": ["The sun's gravitational force", "The moon's light", "The Coriolis effect", "The wind"]}, {"s": "Unit 2: The Earth and Sun", "q": "The earth rotates on its axis from:", "o": ["West to east", "East to west", "North to south", "South to north"]}, {"s": "Unit 2: The Earth and Sun", "q": "Why does the sun appear to move from east to west?", "o": ["The earth rotates from west to east", "The sun circles the earth", "The moon pushes the sun", "The earth is tilted"]}, {"s": "Unit 2: The Earth and Sun", "q": "Which is an effect of the earth's rotation?", "o": ["Day and night", "Seasons", "Leap year", "Solstice"]}, {"s": "Unit 2: The Earth and Sun", "q": "How long does the earth take to rotate 360 degrees?", "o": ["24 hours", "12 hours", "365 days", "4 minutes"]}, {"s": "Unit 2: The Earth and Sun", "q": "Moving 1 degree to the east, the local time is:", "o": ["4 minutes more", "4 minutes less", "1 hour more", "1 hour less"]}, {"s": "Unit 2: The Earth and Sun", "q": "A place one degree of longitude to the west is 4 minutes ahead in time.", "o": ["False", "True"], "tf": 1}, {"s": "Unit 2: The Earth and Sun", "q": "An imaginary line from the North Pole to the South Pole is:", "o": ["Longitude", "Latitude", "The equator", "The Tropic of Cancer"]}, {"s": "Unit 2: The Earth and Sun", "q": "The deflection of wind because of the earth's rotation is called:", "o": ["The Coriolis effect", "A land breeze", "The equinox", "The ecliptic"]}, {"s": "Unit 2: The Earth and Sun", "q": "A sea breeze blows:", "o": ["From sea to land in the daytime", "From land to sea in the daytime", "From sea to land at night", "From land to sea at night"]}, {"s": "Unit 2: The Earth and Sun", "q": "A land breeze blows:", "o": ["From land to sea at night", "From sea to land at night", "From land to sea in the daytime", "From sea to land in the daytime"]}, {"s": "Unit 2: The Earth and Sun", "q": "The shape of the earth's orbit is:", "o": ["Elliptical (oval)", "A square", "A perfect circle", "A straight line"]}, {"s": "Unit 2: The Earth and Sun", "q": "The tilt of the earth's axis causes:", "o": ["Seasons", "The Big Bang", "The asteroid belt", "Longitude"]}, {"s": "Unit 2: The Earth and Sun", "q": "How many days are in a leap year?", "o": ["366", "365", "364", "360"]}, {"s": "Unit 2: The Earth and Sun", "q": "In a leap year, February has:", "o": ["29 days", "28 days", "30 days", "31 days"]}, {"s": "Unit 2: The Earth and Sun", "q": "When the earth is farthest from the sun, it is called:", "o": ["Aphelion", "Perihelion", "Equinox", "Solstice"]}, {"s": "Unit 2: The Earth and Sun", "q": "When the earth is nearest to the sun, it is called:", "o": ["Perihelion", "Aphelion", "Equinox", "Ecliptic"]}, {"s": "Unit 2: The Earth and Sun", "q": "The equinoxes happen on:", "o": ["March 21 and September 23", "June 21 and December 22", "January 1 and July 1", "April 23 and October 21"]}, {"s": "Unit 2: The Earth and Sun", "q": "During the equinox, day and night are each 12 hours.", "o": ["True", "False"], "tf": 1}, {"s": "Unit 2: The Earth and Sun", "q": "During the equinox, the sun is directly over the:", "o": ["Equator", "North Pole", "South Pole", "Arctic Circle"]}, {"s": "Unit 2: The Earth and Sun", "q": "In the northern hemisphere, days are longer than nights between:", "o": ["21 March and 23 September", "23 September and 21 March", "1 January and 1 March", "1 October and 1 December"]}, {"s": "Unit 2: The Earth and Sun", "q": "In the northern hemisphere, the winter solstice has:", "o": ["Long nights and short days", "Long days and short nights", "Equal day and night", "No night"]}, {"s": "Unit 2: The Earth and Sun", "q": "Which zone has all four seasons?", "o": ["Temperate zone", "Equatorial zone", "Tropical zone", "Polar zone"]}, {"s": "Unit 2: The Earth and Sun", "q": "The equatorial zone is:", "o": ["Hot and wet with one season", "Cold and dry with one season", "A zone with four seasons", "A zone with summer and winter"]}, {"s": "Unit 2: The Earth and Sun", "q": "Which of these is an effect of revolution?", "o": ["Seasons", "Deflection of wind", "Difference in local time", "Apparent movement of the sun"]}, {"s": "Unit 2: The Earth and Sun", "q": "Asteroids are located between:", "o": ["Mars and Jupiter", "Earth and Mars", "Jupiter and Saturn", "Venus and Earth"]}, {"s": "Unit 2: The Earth and Sun", "q": "Small bodies that orbit the sun and have tails of gas are:", "o": ["Comets", "Moons", "Planets", "Asteroids"]}, {"s": "Unit 2: The Earth and Sun", "q": "A body that depends on the sun or a star for light and heat is:", "o": ["A non-luminous body", "A luminous body", "A galaxy", "A comet tail"]}];
+const $ = id => document.getElementById(id);
+function el(tag, text, cls){const e=document.createElement(tag); if(text!==undefined)e.textContent=text; if(cls)e.className=cls; return e;}
+
+function shuffle(a){for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]];}return a;}
+shuffle(QUESTIONS);
+const cards=QUESTIONS.map((item,i)=>{
+  const card=el("div",undefined,"card q");
+  card.append(el("div",item.s,"tag"), el("p",(i+1)+". "+(item.tf?"True or false: ":"")+item.q));
+  const opts=item.tf?["True","False"]:shuffle([...item.o]);
+  opts.forEach((o,k)=>{
+    const l=el("label"), r=el("input");
+    r.type="radio"; r.name="q"+i; r.value=o; l.style.animationDelay=(k*.06)+"s";
+    l.append(r,document.createTextNode(o)); card.append(l);
+  });
+  card.hidden=true; $("list").append(card);
+  const d=el("button",String(i+1)); d.type="button"; d.onclick=()=>show(i); $("dots").append(d);
+  return card;
+});
+let current=0;
+function show(i){
+  const dir=i<current?"prev":"next";
+  cards[current].hidden=true; current=i;
+  cards[i].hidden=false; cards[i].className="card q "+dir;
+  update();
+}
+const picked = i => { const r=document.querySelector('input[name="q'+i+'"]:checked'); return r?r.value:null; };
+function update(){
+  const n=QUESTIONS.filter((_,i)=>picked(i)!==null).length;
+  $("bar").textContent="Question "+(current+1)+" of "+QUESTIONS.length+" · Answered "+n;
+  $("fill").style.width=(n/QUESTIONS.length*100)+"%";
+  $("submit").hidden = n<QUESTIONS.length;
+  $("back").disabled = current===0;
+  $("next").disabled = current===QUESTIONS.length-1;
+  [...$("dots").children].forEach((d,i)=>d.className=(picked(i)!==null?"done":"")+(i===current?" now":""));
+}
+$("back").onclick=()=>show(current-1);
+$("next").onclick=()=>show(current+1);
+$("quiz").addEventListener("change",update);
+$("quiz").addEventListener("keydown",e=>{if(e.key==="Enter")e.preventDefault();});
+show(0);
+
+let done=false;
+$("quiz").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(done) return;
+  const name=$("name").value.trim();
+  if(!name){ const c=$("name").parentElement; c.classList.remove("missing"); void c.offsetWidth; c.classList.add("missing"); $("name").focus(); c.scrollIntoView({behavior:"smooth"}); return; }
+  done=true;
+  const wrong=[];
+  QUESTIONS.forEach((item,i)=>{ if(picked(i)!==item.o[0]) wrong.push({n:i+1,q:item.q,you:picked(i),right:item.o[0]}); });
+  const total=QUESTIONS.length, right=total-wrong.length, percent=Math.round(right/total*100);
+
+  const box=$("result"); box.hidden=false;
+  const s=el("div",undefined,"card score");
+  const big=el("div","0%","big"); let t=0; const tick=()=>{big.textContent=t+"%"; if(t<percent){t++; setTimeout(tick,15);}}; tick();
+  s.append(el("div",name+", your score is"), big, el("div","Right: "+right,"ok"), el("div","Wrong: "+wrong.length,"bad"));
+  const status=el("div","Sending results by email..."); status.style.fontSize="15px";
+  s.append(status); box.append(s);
+  if(wrong.length){
+    box.append(el("h2","Your mistakes"));
+    wrong.forEach(w=>{const c=el("div",undefined,"card"); c.append(el("p",w.n+". "+w.q), el("div","Your answer: "+w.you,"bad"), el("div","Correct answer: "+w.right,"ok")); box.append(c);});
+  }
+  const again=el("button","Take the test again"); again.type="button"; again.onclick=()=>location.reload(); box.append(again);
+  $("quiz").hidden=true; $("bar").textContent="Finished"; $("fill").style.width="100%"; window.scrollTo(0,0);
+  send({
+    _subject:"Geography test: "+name+" got "+right+"/"+total,
+    _template:"table", _captcha:"false",
+    Name:name, Right:right, Wrong:wrong.length, Score:percent+"%",
+    Mistakes: wrong.length ? wrong.map(w=>"Q"+w.n+": answered \""+w.you+"\", correct is \""+w.right+"\"").join(" | ") : "None"
+  }, status);
+});
+
+async function send(data,status){
+  status.textContent="Sending results by email..."; status.className="";
+  try{
+    const res=await fetch("https://formsubmit.co/ajax/"+EMAIL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(data)});
+    const out=await res.json();
+    if(!res.ok || String(out.success)!=="true") throw new Error(out.message||"Not sent");
+    status.textContent="Results sent by email."; status.className="ok";
+  }catch(err){
+    status.textContent="Email not sent: "+err.message+" "; status.className="bad";
+    const b=el("button","Send again"); b.type="button"; b.onclick=()=>send(data,status); status.append(b);
+  }
+}
+</script>
+</body>
+</html>
